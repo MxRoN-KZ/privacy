@@ -1,0 +1,27 @@
+name: "Заполнить политики"
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Имя или название разработчика (как в Google Play)
+        required: true
+      email:
+        description: Почта для обращений (её увидят все)
+        required: true
+permissions:
+  contents: write
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NAME: ${{ inputs.name }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          python3 fill.py "$NAME" "$EMAIL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.html
+          git diff --cached --quiet || git commit -m "Политики: имя, почта и дата"
+          git push
